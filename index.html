@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>~* gisel.pxl *~</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --azul-oscuro: #001845;
+            --azul-brillante: #0096c7;
+            --cian-neon: #48cae4;
+            --cian-claro: #ade8f4;
+        }
+        * { box-sizing: border-box; cursor: crosshair; }
+        body {
+            margin: 0; padding: 20px;
+            font-family: 'VT323', monospace; font-size: 20px; color: #fff;
+            background-color: #011638;
+            background-image: 
+                radial-gradient(ellipse at 20% 15%, rgba(0, 150, 199, 0.38) 0%, transparent 50%),
+                radial-gradient(ellipse at 85% 75%, rgba(3, 4, 94, 0.85) 0%, transparent 55%),
+                radial-gradient(circle at 50% 50%, #023e8a 0%, #000b1e 100%),
+                linear-gradient(to right, rgba(72, 202, 228, 0.14) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(72, 202, 228, 0.14) 1px, transparent 1px),
+                linear-gradient(to right, rgba(0, 245, 212, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 245, 212, 0.05) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 100% 100%, 48px 48px, 48px 48px, 12px 12px, 12px 12px;
+            background-attachment: fixed;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+        body::before {
+            content: " "; display: block; position: fixed; top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+            z-index: 999; background-size: 100% 3px; pointer-events: none;
+        }
+        #starfield { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; overflow: hidden; }
+        .bg-star { position: absolute; color: #ade8f4; font-family: monospace; user-select: none; transition: transform 0.25s ease, color 0.2s ease, text-shadow 0.2s ease; animation: twinkle var(--dur) infinite alternate ease-in-out; padding: 8px; }
+        .bg-star:hover { color: #00f5d4 !important; transform: scale(2.4) rotate(45deg) !important; text-shadow: 0 0 12px #00f5d4, 0 0 24px #ffffff; z-index: 2; }
+        @keyframes twinkle { 0% { opacity: 0.2; transform: scale(0.8); } 100% { opacity: 1; transform: scale(1.2); text-shadow: 0 0 8px #48cae4; } }
+        .bg-pixel-dust { position: absolute; background: #48cae4; box-shadow: 0 0 6px #00f5d4; pointer-events: none; opacity: 0.4; animation: floatUp linear infinite; }
+        @keyframes floatUp { 0% { transform: translateY(105vh) scale(0.8); opacity: 0; } 20% { opacity: 0.6; } 80% { opacity: 0.6; } 100% { transform: translateY(-10vh) scale(1.2); opacity: 0; } }
+        .shooting-star { position: absolute; width: 90px; height: 2px; background: linear-gradient(90deg, #00f5d4, transparent); box-shadow: 0 0 8px #00f5d4; pointer-events: none; opacity: 0; animation: shoot 1.4s ease-out forwards; }
+        @keyframes shoot { 0% { transform: translate(0, 0) rotate(-35deg); opacity: 1; } 100% { transform: translate(-450px, 320px) rotate(-35deg); opacity: 0; } }
+        .main-wrapper { position: relative; z-index: 10; max-width: 900px; margin: 0 auto; background: rgba(0, 24, 69, 0.85); border: 4px ridge var(--cian-neon); box-shadow: 10px 10px 0px #000814; padding: 15px; }
+        header { background: linear-gradient(90deg, #03045e, #0077b6, #00b4d8, #03045e); border: 3px outset #fff; padding: 15px; text-align: center; margin-bottom: 15px; }
+        h1 { font-family: 'Press Start 2P', cursive; font-size: 24px; margin: 0; display: inline-block; text-shadow: 3px 3px 0px #000, -2px -2px 0px var(--cian-neon); animation: glitch 3s infinite; transition: color 0.1s; }
+        h1:hover { animation: shake-title 0.15s infinite; color: #00f5d4; text-shadow: 3px 3px 0px #ff007f, -3px -3px 0px #000; }
+        .subtitle { color: var(--cian-claro); margin-top: 8px; font-size: 18px; }
+        .marquee-box { background: #000814; border: 2px inset var(--azul-brillante); color: #00f5d4; padding: 5px; margin-bottom: 15px; font-weight: bold; }
+        .grid-layout { display: grid; grid-template-columns: 270px 1fr; gap: 15px; align-items: start; }
+        @media (max-width: 700px) { .grid-layout { grid-template-columns: 1fr; } }
+        .retro-box { background: #002855; border: 3px outset #48cae4; margin-bottom: 15px; box-shadow: 4px 4px 0px rgba(0,0,0,0.6); }
+        .box-header { background: linear-gradient(90deg, #0077b6, #00b4d8); color: #fff; font-family: 'Press Start 2P', cursive; font-size: 10px; padding: 8px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #fff; text-shadow: 1px 1px 0 #000; }
+        .win-btns { background: #caf0f8; color: #000; padding: 2px 6px; font-family: monospace; font-weight: bold; border: 1px outset #fff; }
+        .add-entry-btn { background: #00f5d4; color: #001845; padding: 3px 8px; font-family: 'Press Start 2P', cursive; font-size: 9px; border: 2px outset #fff; cursor: pointer; text-shadow: none; }
+        .add-entry-btn:hover { background: #ffffff; }
+        .box-content { padding: 12px; }
+        .avatar-frame { border: 3px inset var(--cian-neon); background: #000814; padding: 4px; text-align: center; margin-bottom: 10px; box-shadow: 0 0 12px rgba(72, 202, 228, 0.4); }
+        .avatar-img { width: 100%; height: 215px; object-fit: cover; display: block; border: 1px solid #48cae4; transition: transform 0.2s ease, filter 0.2s ease; }
+        .avatar-img:hover { filter: contrast(1.08) saturate(1.15); transform: scale(1.02); }
+        .status-badge { display: inline-block; background: #000; border: 1px solid #00f5d4; color: #00f5d4; padding: 3px 8px; font-size: 16px; margin-top: 8px; }
+        .blink { animation: blinker 1s linear infinite; }
+        .music-player { background: #001233; border: 2px inset var(--azul-brillante); padding: 10px; }
+        .now-playing { background: #000; color: #38b000; padding: 5px; border: 1px solid #555; margin-bottom: 10px; text-align: center; }
+        .song-btn { display: block; width: 100%; background: linear-gradient(180deg, #0096c7, #023e8a); color: #fff; border: 2px outset #90e0ef; padding: 7px; margin-bottom: 5px; font-family: 'VT323', monospace; font-size: 17px; text-align: left; }
+        .song-btn:hover { background: linear-gradient(180deg, #48cae4, #0077b6); color: #000; font-weight: bold; }
+        .song-btn.playing { border-style: inset; background: #03045e; color: #00f5d4; }
+        .diary-entry { border-bottom: 1px dashed var(--cian-neon); padding-bottom: 10px; margin-bottom: 10px; }
+        .diary-entry:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .diary-date { color: #90e0ef; font-weight: bold; background: rgba(0, 150, 199, 0.3); padding: 2px 6px; display: inline-block; }
+        .diary-btn { background: linear-gradient(180deg, #0096c7, #023e8a); color: #fff; border: 2px outset #90e0ef; font-family: 'Press Start 2P', cursive; font-size: 9px; padding: 7px 10px; margin-top: 6px; cursor: pointer; }
+        .diary-btn:hover { background: #00f5d4; color: #000; }
+        .gifs-gallery { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
+        .gallery-gif { max-width: 160px; max-height: 160px; border: 2px outset #48cae4; background: #000814; padding: 3px; image-rendering: pixelated; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+        .gallery-gif:hover { transform: scale(1.06); box-shadow: 0 0 12px #00f5d4; }
+        .action-btns-row { display: flex; justify-content: center; gap: 10px; margin-top: 10px; }
+        .icon-btn { background: linear-gradient(180deg, #0096c7, #023e8a); border: 2px outset #90e0ef; color: #fff; width: 42px; height: 36px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+        .icon-btn:hover { background: #48cae4; color: #001845; transform: scale(1.08); }
+        .star-icon-btn { font-size: 22px; color: #00f5d4; text-shadow: 0 0 6px #00f5d4; }
+        .stamps-grid { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; align-items: center; }
+        .blinkie-img { max-width: 100%; width: auto; height: auto; max-height: 90px; object-fit: contain; image-rendering: pixelated; border: 1px solid #0077b6; transition: transform 0.15s; }
+        .blinkie-img:hover { transform: scale(1.08); border-color: #00f5d4; z-index: 2; }
+        .about-deco-banner { text-align: center; color: #00f5d4; background: #001233; border: 1px dashed #48cae4; padding: 4px; margin-bottom: 10px; font-size: 17px; }
+        .hl-blue { color: #00f5d4; font-weight: bold; }
+        .cursor-trail { position: fixed; width: 6px; height: 6px; pointer-events: none; z-index: 998; box-shadow: 0 0 6px #00f5d4; animation: fadeTrail 0.6s linear forwards; }
+        @keyframes fadeTrail { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(0.2); } }
+        .falling-pixel-sweet, .falling-star { position: fixed; top: -40px; pointer-events: none; z-index: 997; animation: fallDown linear forwards; }
+        .falling-star { color: #00f5d4; text-shadow: 0 0 8px #ffffff; }
+        @keyframes fallDown { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(110vh) rotate(360deg); opacity: 0.7; } }
+        .secret-btn { position: fixed; bottom: 8px; left: 8px; z-index: 50; background: rgba(0, 8, 20, 0.7); color: #48cae4; border: 1px dashed #0077b6; font-family: 'VT323', monospace; font-size: 14px; padding: 2px 6px; opacity: 0.55; }
+        .secret-btn:hover { opacity: 1; color: #ff0055; border-color: #ff0055; }
+        #virus-overlay { display: none; position: fixed; inset: 0; z-index: 99999; background: #000; overflow: hidden; }
+        .virus-fullscreen-glitch { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: contrast(190%) saturate(160%); animation: virusShake 0.1s infinite; }
+        .virus-rgb-ghost { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.45; mix-blend-mode: screen; filter: hue-rotate(140deg); animation: virusShift 0.15s infinite; }
+        .virus-scanlines { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(0,0,0,0.4) 0px, rgba(0,0,0,0.4) 2px, transparent 2px, transparent 4px); pointer-events: none; }
+        .virus-hack-log { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(0, 8, 20, 0.88); border: 2px solid #ff0055; color: #00f5d4; font-family: 'Press Start 2P', cursive; font-size: 13px; line-height: 1.8; padding: 18px; text-shadow: 2px 0 #ff0055; box-shadow: 0 0 25px #ff0055; }
+        body.virus-active .main-wrapper { animation: virusShake 0.08s infinite; }
+        @keyframes virusShake { 0% { transform: translate(0, 0); } 25% { transform: translate(-6px, 4px); } 50% { transform: translate(6px, -4px); } 75% { transform: translate(-4px, -6px); } 100% { transform: translate(4px, 6px); } }
+        @keyframes virusShift { 0% { transform: translate(-10px, 0); } 50% { transform: translate(12px, -3px); } 100% { transform: translate(-5px, 3px); } }
+        @keyframes blinker { 50% { opacity: 0; } }
+        @keyframes glitch { 0%, 92%, 100% { transform: skew(0deg); } 94% { transform: skew(8deg); } 96% { transform: skew(-8deg); } 98% { transform: skew(4deg); } }
+        @keyframes shake-title { 0% { transform: translate(1px, -1px); } 50% { transform: translate(-2px, 1px); } 100% { transform: translate(1px, 2px); } }
+        .game-tabs { display: flex; gap: 4px; margin-bottom: 8px; }
+        .tab-btn { flex: 1; background: #001233; color: #90e0ef; border: 2px outset #48cae4; font-family: 'Press Start 2P', cursive; font-size: 8px; padding: 6px 2px; cursor: pointer; }
+        .tab-btn.active { background: #00f5d4; color: #001845; border-style: inset; }
+        .pet-stage { background: radial-gradient(circle at 50% 45%, #001d3d 0%, #000814 85%); border: 2px inset #48cae4; padding: 8px; text-align: center; }
+        #l-real { display: block; margin: 0 auto; image-rendering: pixelated; filter: drop-shadow(0 0 4px #48cae4); animation: petBounce 1.2s infinite alternate ease-in-out; }
+        @keyframes petBounce { 0% { transform: translateY(0); } 100% { transform: translateY(-4px); } }
+        .pet-speech { background: #001233; border: 1px solid #00f5d4; color: #ade8f4; padding: 6px 8px; margin: 6px auto 8px; font-size: 16px; min-height: 44px; display: flex; align-items: center; justify-content: center; line-height: 1.15; }
+        .pet-stats { display: grid; grid-template-columns: 1fr 1fr; font-size: 15px; color: #00f5d4; margin-bottom: 6px; gap: 2px; }
+        .pet-actions-grid { display: grid; grid-template-columns: 1fr; gap: 4px; }
+        .pet-actions-grid .diary-btn { font-family: 'VT323', monospace; font-size: 16px; padding: 4px 6px; margin-top: 0; }
+        .paint-toolbar { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; justify-content: center; margin-bottom: 6px; }
+        .color-swatch { width: 20px; height: 20px; border: 2px outset #fff; cursor: pointer; }
+        .color-swatch.selected { border: 2px solid #fff; box-shadow: 0 0 8px #00f5d4; transform: scale(1.12); }
+        .tool-pill { background: #001233; color: #ade8f4; border: 2px outset #48cae4; font-family: 'VT323', monospace; font-size: 14px; padding: 1px 5px; cursor: pointer; }
+        .tool-pill.active { background: #00f5d4; color: #001845; border-style: inset; font-weight: bold; }
+        #pixel-canvas { display: grid; grid-template-columns: repeat(24, 1fr); width: 216px; height: 216px; margin: 0 auto; border: 2px inset #48cae4; background: #000814; user-select: none; }
+        .px-cell { border: 1px solid rgba(72, 202, 228, 0.08); background: #000814; }
+        #snake-board { display: block; margin: 0 auto; background: #000814; border: 2px inset #00f5d4; width: 210px; height: 210px; }
+        #mines-grid { display: grid; grid-template-columns: repeat(8, 24px); gap: 2px; justify-content: center; margin: 6px auto; }
+        .mine-cell { width: 24px; height: 24px; background: linear-gradient(180deg, #0096c7, #023e8a); border: 2px outset #90e0ef; color: #fff; font-family: 'Press Start 2P', cursive; font-size: 9px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .mine-cell.revealed { background: #001233; border: 1px solid #0077b6; cursor: default; }
+    </style>
+</head>
+<body>
+<div id="starfield"></div>
+
+<button class="secret-btn" onclick="triggerVirus()" title="???">[ no pulses ]</button>
+<div id="virus-overlay">
+    <img src="virus.jpeg" alt="" class="virus-fullscreen-glitch">
+    <img src="virus.jpeg" alt="" class="virus-rgb-ghost">
+    <div class="virus-scanlines"></div>
+    <div class="virus-hack-log">
+        &gt; ERR_0x0000DEAD: MEMORY_OVERRUN<br>
+        &gt; hijacking session [gisel.pxl]...<br>
+        &gt; you shouldn't have done that...
+    </div>
+</div>
+
+<div class="main-wrapper">
+    <header>
+        <h1>~* gisel.pxl *~</h1>
+        <div class="subtitle">[ wenaaas :: sin dormir desde ayer ]</div>
+    </header>
+
+    <div class="marquee-box">
+        <marquee scrollamount="5">
+            ★ Actualizado a las 3:33 am ★ L mi esposo ♥ ★
+        </marquee>
+    </div>
+
+    <div class="grid-layout">
+        <aside>
+            <div class="retro-box">
+                <div class="box-header"><span>gisexd</span><span class="win-btns">_ □ X</span></div>
+                <div class="box-content" style="text-align: center;">
+                    <div class="avatar-frame">
+                        <img src="avatar.jpeg" alt="L Lawliet" class="avatar-img">
+                    </div>
+                    <div><strong>User:</strong> gisexd</div>
+                    <div><strong>Estado:</strong> Durmiendo</div>
+                    <div><strong>Amo a:</strong> Teo</div>
+                    <div class="status-badge"><span class="blink">●</span> ONLINE AHORA</div>
+                    
+                    <div class="action-btns-row">
+                        <button class="icon-btn" onclick="lluviaDeAzucar()" title="Cubito de azúcar">
+                            <svg width="24" height="24" viewBox="0 0 16 16" shape-rendering="crispEdges">
+                                <rect x="4" y="2" width="8" height="2" fill="#ffffff"/>
+                                <rect x="2" y="4" width="12" height="2" fill="#e0fbfc"/>
+                                <rect x="2" y="6" width="6" height="8" fill="#ffffff"/>
+                                <rect x="8" y="6" width="6" height="8" fill="#90e0ef"/>
+                                <rect x="4" y="8" width="2" height="2" fill="#caf0f8"/>
+                            </svg>
+                        </button>
+                        <button class="icon-btn star-icon-btn" onclick="lluviaDeEstrellas()" title="Estrellas">★</button>
+                    </div>
+                    <div id="sugar-count" style="margin-top:8px; font-size:16px; color:#90e0ef; line-height:1.2;"></div>
+                </div>
+            </div>
+
+            <div class="retro-box">
+                <div class="box-header">
+                    <span>WINAMP_GISEL.MP3</span>
+                    <span class="win-btns" onclick="stopMusic()" title="Detener música" style="cursor:pointer; background:#ff4d6d; color:#fff;">■</span>
+                </div>
+                <div class="box-content">
+                    <div class="music-player">
+                        <div class="now-playing" id="player-display">[ canciones q me gustan ]</div>
+                          <div style="max-height: 245px; overflow-y: auto; padding-right: 4px;">
+                            <button class="song-btn" onclick="playMP3('https://githubusercontent.com', 'Smile - Butterfly', this)">▶ 01. Butterfly - Smile</button>
+                            <button class="song-btn" onclick="playMP3('https://githubusercontent.com', 'HIM - Join Me in Death', this)">▶ 02. Join Me in Death - HIM</button>
+                            <button class="song-btn" onclick="playMP3('https://githubusercontent.com', 'Robert Miles - Children', this)">▶ 03. Children - Robert Miles</button>
+                            <button class="song-btn" onclick="playMP3('https://githubusercontent.com', 'Nelly Furtado - Say It Right', this)">▶ 04. Say It Right - Nelly</button>
+                            <button class="song-btn" onclick="playMP3('https://githubusercontent.com', 'Gigi D\'Agostino - L\'Amour Toujours', this)">▶ 05. L'Amour Toujours</button>
+                            <button class="song-btn" onclick="playMP3('https://githubusercontent.com', 'Bryan Adams - Heaven', this)">▶ 06. Heaven - Bryan Adams</button>
+                            <button class="song-btn" onclick="playMP3('https://githubusercontent.com', 'Belinda Carlisle - Heaven Is a Place on Earth', this)">▶ 07. Heaven Is a Place on Earth</button>
+                            <button class="song-btn" onclick="playMP3('https://githubusercontent.com', 'Phil Collins - Another Day in Paradise', this)">▶ 08. Another Day in Paradise</button>
+                            <button class="song-btn" onclick="playMP3('https://githubusercontent.com', 'Passion Pit - Sleepyhead', this)">▶ 09. Sleepyhead - Passion Pit</button>
+                            <button class="song-btn" onclick="playMP3('https://githubusercontent.com', 'Usher - DJ Got Us Fallin\' in Love', this)">▶ 10. DJ Got Us Fallin' in Love</button>
+                            <button class="song-btn" onclick="playMP3('https://githubusercontent.com', 'Owl City - Fireflies', this)">▶ 11. Fireflies - Owl City</button>
+                            <button class="song-btn" onclick="playMP3('https://githubusercontent.com', 'Duncan Dhu - En algún lugar', this)">▶ 12. En algún lugar - Duncan Dhu</button>
+                        </div>
+
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="retro-box">
+                <div class="box-header"><span>BLINKIES_2000</span><span class="win-btns">★</span></div>
+                <div class="box-content">
+                    <div class="stamps-grid">
+                        <img src="btn2.gif" alt="blinkie 2" class="blinkie-img">
+                        <img src="btn3.gif" alt="blinkie 3" class="blinkie-img">
+                        <img src="btn4.gif" alt="blinkie 4" class="blinkie-img">
+                        <img src="btn5.gif" alt="blinkie 5" class="blinkie-img">
+                        <img src="btn6.gif" alt="blinkie 6" class="blinkie-img">
+                        <img src="btn15.gif" alt="blinkie 15" class="blinkie-img">
+                        <img src="btn17.gif" alt="blinkie 17" class="blinkie-img">
+                        <img src="btn18.gif" alt="blinkie 18" class="blinkie-img">
+                        <img src="btn21.gif" alt="blinkie 21" class="blinkie-img">
+                        <img src="btn22.gif" alt="blinkie 22" class="blinkie-img">
+                        <img src="btn23.gif" alt="blinkie 23" class="blinkie-img">
+                        <img src="btn24.gif" alt="blinkie 24" class="blinkie-img">
+                        <img src="btn25.gif" alt="blinkie 25" class="blinkie-img">
+                        <img src="btn26.gif" alt="blinkie 26" class="blinkie-img">
+                        <img src="btn27.gif" alt="blinkie 27" class="blinkie-img">
+                        <img src="btn1.jpeg" alt="blinkie 1" class="blinkie-img">
+                        <img src="btn9.gif" alt="blinkie 9" class="blinkie-img">
+                        <img src="btn7.gif" alt="blinkie 7" class="blinkie-img">
+                        <img src="btn8.gif" alt="blinkie 8" class="blinkie-img">
+                        <img src="btn10.png" alt="blinkie 10" class="blinkie-img">
+                        <img src="btn11.png" alt="blinkie 11" class="blinkie-img">
+                        <img src="btn12.gif" alt="blinkie 12" class="blinkie-img">
+                        <img src="btn19.png" alt="blinkie 19" class="blinkie-img">
+                        <img src="btn20.jpg" alt="blinkie 20" class="blinkie-img">
+                        <img src="btn29.gif" alt="blinkie 29" class="blinkie-img">
+                        <img src="btn30.gif" alt="blinkie 30" class="blinkie-img">
+                    </div>
+                </div>
+            </div>
+            <div class="retro-box">
+                <div class="box-header"><span>L_PET.EXE</span><span class="win-btns">♥</span></div>
+                <div class="box-content" style="padding: 8px;">
+                    <div class="pet-stage">
+                        <div class="pet-stats">
+                            <span>NIVEL: <strong id="pet-lvl">1</strong></span>
+                            <span>DULCES: <strong id="pet-hunger">70</strong>%</span>
+                            <span>CARIÑO: <strong id="pet-love">60</strong>%</span>
+                            <span>ENERGÍA: <strong id="pet-energy">80</strong>%</span>
+                        </div>
+                        <canvas id="l-real" width="168" height="224"></canvas>
+                        <div class="pet-speech" id="pet-speech">"Hay un 98% de probabilidad de que necesite un trozo de pastel ahora mismo..."</div>
+                        <div class="pet-actions-grid">
+                            <button class="diary-btn" onclick="petAction('cake')">(っ˘ڡ˘ς) DAR PASTEL</button>
+                            <button class="diary-btn" onclick="petAction('pet')">( ´･･)ﾉ(._.') ACARICIAR</button>
+                            <button class="diary-btn" onclick="petAction('kiss')">(づ￣ ³￣)づ BESO MEJILLA</button>
+                            <button class="diary-btn" onclick="petAction('sleep')">(－_－) zzZ DORMIR</button>
+                            <button class="diary-btn" onclick="petAction('cuff')">[o==o] ESPOSARNOS</button>
+                            <button class="diary-btn" onclick="petAction('steal')">(¬_¬") QUITAR DULCES</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="retro-box">
+                <div class="box-header"><span>PAINT_GISEL.EXE</span><span class="win-btns">✎</span></div>
+                <div class="box-content" style="text-align:center; padding: 8px;">
+                    <div class="paint-toolbar" id="paint-palette"></div>
+                    <div class="paint-toolbar">
+                        <button class="tool-pill active" id="size-1" onclick="setBrushSize(1, this)">1x1</button>
+                        <button class="tool-pill" id="size-2" onclick="setBrushSize(2, this)">2x2</button>
+                        <button class="tool-pill" id="size-3" onclick="setBrushSize(3, this)">3x3</button>
+                        <button class="tool-pill" id="eraser-btn" onclick="toggleEraser(this)">[ GOMA ]</button>
+                    </div>
+                    <div id="pixel-canvas"></div>
+                    <div style="margin-top:6px; display:flex; gap:4px; justify-content:center; flex-wrap:wrap;">
+                        <button class="diary-btn" onclick="clearPixelCanvas()">[ X ] BORRAR</button>
+                        <button class="diary-btn" onclick="downloadPixelArt()">[ ↓ ] PNG</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="retro-box">
+                <div class="box-header"><span>ARCADE_2000.EXE</span><span class="win-btns">★</span></div>
+                <div class="box-content" style="text-align:center; padding: 8px;">
+                    <div class="game-tabs">
+                        <button class="tab-btn active" id="tab-snake" onclick="switchGame('snake')">~ SNAKE</button>
+                        <button class="tab-btn" id="tab-mines" onclick="switchGame('mines')">* MINAS</button>
+                    </div>
+                    <div id="game-snake-box">
+                        <div style="margin-bottom:4px; color:#00f5d4; font-size:16px;">PTS: <span id="snake-score">0</span> | MAX: <span id="snake-best">0</span></div>
+                        <canvas id="snake-board" width="240" height="240"></canvas>
+                        <div style="margin-top:6px;">
+                            <button class="diary-btn" onclick="startSnake()">▶ JUGAR</button>
+                            <div style="font-size:14px; color:#90e0ef; margin-top:3px;">Flechas o WASD</div>
+                        </div>
+                    </div>
+                    <div id="game-mines-box" style="display:none;">
+                        <div id="mines-status" style="color:#00f5d4; margin-bottom:4px; font-size:16px;">¡Evita las 10 minas!</div>
+                        <div id="mines-grid"></div>
+                        <button class="diary-btn" onclick="initMines()">↻ REINICIAR</button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main>
+                        <div class="retro-box">
+                <div class="box-header">
+                    <span>DIARIO</span>
+                    <div>
+                        <button class="add-entry-btn" onclick="nuevaEntrada('diary')">+ ENTRADA</button>
+                        <button class="add-entry-btn" onclick="copiarHTML('diary')" title="Copiar código para pegar en Nekoweb">📋</button>
+                    </div>
+                </div>
+                <div class="box-content">
+                    <div id="diary-entries-list">
+                        <div class="diary-entry">
+                            <div class="diary-date">✦ 01/12/2026 :: 00:03</div>
+                            <p style="margin-bottom:0;">holaaa, esto era una prueba pa ver si está bien puesto todo y funciona xd</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="retro-box">
+                <div class="box-header">
+                    <span>notas rapidas :v</span>
+                    <div>
+                        <button class="add-entry-btn" onclick="nuevaEntrada('notes')">+ NOTA</button>
+                        <button class="add-entry-btn" onclick="copiarHTML('notes')" title="Copiar código para pegar en Nekoweb">📋</button>
+                    </div>
+                </div>
+                <div class="box-content">
+                    <div id="notes-entries-list">
+                        <div class="diary-entry">
+                            <div class="diary-date">▸ 01/12/2026 :: 00:03</div>
+                            <p style="margin-bottom:0;">pensamiento random del día :v</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="retro-box">
+                <div class="box-header"><span>GIFS / COSITAS</span><span class="win-btns">★</span></div>
+                <div class="box-content">
+                    <div class="gifs-gallery">
+                        <div style="text-align:center; color:#90e0ef; font-size:17px; padding:10px; border:1px dashed #48cae4; width:100%;">
+                            ✧ ˚ · . Aquí irán mis GIFs y cositas sueltas . · ˚ ✧
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="retro-box">
+                <div class="box-header">
+                    <span>LIBRO_DE_VISITAS.EXE</span>
+                    <a href="https://giselpxl.atabook.org" target="_blank" class="add-entry-btn" style="text-decoration:none;">↗ ABRIR GRANDE</a>
+                </div>
+                <div class="box-content" style="padding: 8px;">
+                    <iframe src="https://atabook.org" style="width:100%; height:360px; border:2px inset #48cae4; background:#000814;" title="Libro de visitas"></iframe>
+                </div>
+            </div>
+
+            <div class="retro-box" style="text-align: center;">
+                <div class="box-content">
+                    <span>Eres la criatura número: </span>
+                    <span id="visitor-counter" style="background:#000; color:#00f5d4; padding:4px 10px; border:2px inset #48cae4; font-family:'Press Start 2P', cursive; font-size:14px;">...</span>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<script>
+    let virusRunning = false;
+    function triggerVirus() {
+        if (virusRunning) return;
+        virusRunning = true;
+
+        try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const duration = 3.4;
+
+            const bufferSize = ctx.sampleRate * duration;
+            const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+            const data = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = (Math.random() * 2 - 1) * (Math.random() > 0.85 ? 1 : 0.25);
+            }
+            const noise = ctx.createBufferSource();
+            noise.buffer = noiseBuffer;
+
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(1800, ctx.currentTime);
+            filter.Q.value = 1.5;
+
+            const noiseGain = ctx.createGain();
+            noiseGain.gain.setValueAtTime(0.28, ctx.currentTime);
+            noiseGain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + duration);
+
+            noise.connect(filter);
+            filter.connect(noiseGain);
+            noiseGain.connect(ctx.destination);
+            noise.start();
+
+            const screech = ctx.createOscillator();
+            const screechGain = ctx.createGain();
+            screech.type = 'square';
+            screech.frequency.setValueAtTime(2400, ctx.currentTime);
+            screech.frequency.setValueAtTime(3100, ctx.currentTime + 0.4);
+            screech.frequency.setValueAtTime(1950, ctx.currentTime + 0.9);
+            screech.frequency.setValueAtTime(3600, ctx.currentTime + 1.5);
+            screechGain.gain.setValueAtTime(0.04, ctx.currentTime);
+            screechGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+
+            screech.connect(screechGain);
+            screechGain.connect(ctx.destination);
+            screech.start();
+            screech.stop(ctx.currentTime + duration);
+        } catch (e) {}
+
+        document.body.classList.add('virus-active');
+        const overlay = document.getElementById('virus-overlay');
+        overlay.style.display = 'block';
+
+        setTimeout(() => {
+            document.body.classList.remove('virus-active');
+            overlay.style.display = 'none';
+            virusRunning = false;
+        }, 3500);
+    }
+
+    const starfield = document.getElementById('starfield');
+    const starGlyphs = ['★', '✦', '✧', '·', '+'];
+
+    for (let i = 0; i < 80; i++) {
+        const s = document.createElement('span');
+        s.className = 'bg-star';
+        s.innerText = starGlyphs[Math.floor(Math.random() * starGlyphs.length)];
+        s.style.left = Math.random() * 98 + 'vw';
+        s.style.top = Math.random() * 98 + 'vh';
+        s.style.fontSize = (Math.random() * 13 + 9) + 'px';
+        s.style.setProperty('--dur', (Math.random() * 2.5 + 1) + 's');
+        s.style.animationDelay = (Math.random() * 2) + 's';
+        s.addEventListener('click', function() {
+            this.innerText = '★';
+            this.style.color = '#ffffff';
+            this.style.transform = 'scale(3) rotate(180deg)';
+            setTimeout(() => { this.style.transform = ''; }, 400);
+        });
+        starfield.appendChild(s);
+    }
+
+    for (let i = 0; i < 30; i++) {
+        const dust = document.createElement('div');
+        dust.className = 'bg-pixel-dust';
+        const size = Math.random() > 0.5 ? '4px' : '6px';
+        dust.style.width = size;
+        dust.style.height = size;
+        dust.style.left = Math.random() * 100 + 'vw';
+        dust.style.animationDuration = (Math.random() * 10 + 8) + 's';
+        dust.style.animationDelay = (Math.random() * 8) + 's';
+        starfield.appendChild(dust);
+    }
+
+    setInterval(() => {
+        if (Math.random() > 0.6) return;
+        const shooter = document.createElement('div');
+        shooter.className = 'shooting-star';
+        shooter.style.left = (Math.random() * 60 + 40) + 'vw';
+        shooter.style.top = (Math.random() * 40) + 'vh';
+        starfield.appendChild(shooter);
+        setTimeout(() => shooter.remove(), 1500);
+    }, 3500);
+
+    document.addEventListener('mousemove', function(e) {
+        if (Math.random() > 0.4) return;
+        const trail = document.createElement('div');
+        trail.className = 'cursor-trail';
+        trail.style.left = (e.clientX - 4) + 'px';
+        trail.style.top = (e.clientY - 4) + 'px';
+        const blues = ['#48cae4', '#00f5d4', '#90e0ef', '#ffffff'];
+        trail.style.background = blues[Math.floor(Math.random() * blues.length)];
+        document.body.appendChild(trail);
+        setTimeout(() => trail.remove(), 600);
+    });
+
+    let savedSugar = localStorage.getItem('gisel_sugar');
+    let lastSugarTime = localStorage.getItem('gisel_sugar_time');
+    let glucosa = savedSugar !== null ? parseInt(savedSugar) : 42;
+    if (isNaN(glucosa)) glucosa = 42;
+    if (lastSugarTime !== null) {
+        const minutosPasados = Math.floor((Date.now() - parseInt(lastSugarTime)) / 60000);
+        if (minutosPasados > 0) glucosa = Math.max(0, glucosa - minutosPasados);
+    }
+    function actualizarTextoAzucar() {
+        let frase = "";
+        if (glucosa <= 20) frase = "Dame azucar jdr";
+        else if (glucosa <= 50) frase = "Así me gusta, mejor ahora";
+        else if (glucosa <= 99) frase = "ou yea, que facil trabajo";
+        else if (glucosa <= 199) frase = "me dará diabetes";
+        else frase = "en lugar de un infarto, morí por diabetes";
+        const elCount = document.getElementById('sugar-count');
+        if (elCount) elCount.innerText = `Nivel de azúcar: ${glucosa}% (${frase})`;
+        localStorage.setItem('gisel_sugar', glucosa);
+        localStorage.setItem('gisel_sugar_time', Date.now());
+    }
+    actualizarTextoAzucar();
+    setInterval(() => { if (glucosa > 0) { glucosa--; actualizarTextoAzucar(); } }, 60000);
+
+    const sugarCubeSVG = `<svg width="26" height="26" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="4" y="1" width="8" height="1" fill="#001845"/><rect x="2" y="2" width="2" height="2" fill="#001845"/><rect x="12" y="2" width="2" height="2" fill="#001845"/><rect x="4" y="2" width="8" height="2" fill="#ffffff"/><rect x="2" y="4" width="12" height="2" fill="#e0fbfc"/><rect x="1" y="4" width="1" height="10" fill="#001845"/><rect x="14" y="4" width="1" height="10" fill="#001845"/><rect x="2" y="6" width="6" height="8" fill="#ffffff"/><rect x="8" y="6" width="6" height="8" fill="#90e0ef"/><rect x="4" y="8" width="2" height="2" fill="#caf0f8"/><rect x="10" y="9" width="2" height="2" fill="#48cae4"/><rect x="2" y="14" width="12" height="1" fill="#001845"/></svg>`;
+    const strawberryCakeSVG = `<svg width="30" height="30" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="6" y="1" width="4" height="1" fill="#2ec4b6"/><rect x="5" y="2" width="6" height="3" fill="#ff0055"/><rect x="6" y="5" width="4" height="1" fill="#ff0055"/><rect x="6" y="3" width="1" height="1" fill="#ffb3c6"/><rect x="2" y="6" width="12" height="2" fill="#ffffff"/><rect x="2" y="8" width="12" height="2" fill="#ffd166"/><rect x="2" y="10" width="12" height="2" fill="#ff4d6d"/><rect x="2" y="12" width="12" height="2" fill="#f4a261"/><rect x="1" y="6" width="1" height="8" fill="#001845"/><rect x="14" y="6" width="1" height="8" fill="#001845"/><rect x="2" y="14" width="12" height="1" fill="#001845"/></svg>`;
+
+    function lluviaDeAzucar() {
+        glucosa = Math.min(500, glucosa + 15);
+        actualizarTextoAzucar();
+        const sweets = [sugarCubeSVG, strawberryCakeSVG];
+        for (let i = 0; i < 22; i++) {
+            setTimeout(() => {
+                const el = document.createElement('div');
+                el.className = 'falling-pixel-sweet';
+                el.innerHTML = sweets[Math.floor(Math.random() * sweets.length)];
+                el.style.left = Math.random() * 96 + 'vw';
+                el.style.animationDuration = (Math.random() * 2 + 1.5) + 's';
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 3600);
+            }, i * 75);
+        }
+    }
+
+    function lluviaDeEstrellas() {
+        const stars = ['★', '✦', '✧', '✩'];
+        for (let i = 0; i < 28; i++) {
+            setTimeout(() => {
+                const el = document.createElement('div');
+                el.className = 'falling-star';
+                el.innerText = stars[Math.floor(Math.random() * stars.length)];
+                el.style.left = Math.random() * 100 + 'vw';
+                el.style.fontSize = (Math.random() * 18 + 16) + 'px';
+                el.style.animationDuration = (Math.random() * 2 + 1.3) + 's';
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 3500);
+            }, i * 65);
+        }
+    }
+
+    let currentAudio = null;
+    function stopMusic() {
+        if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; }
+        document.getElementById('player-display').innerText = "[ canciones q me gustan ]";
+        document.querySelectorAll('.song-btn').forEach(b => b.classList.remove('playing'));
+    }
+    function playMP3(fileName, title, btnElement) {
+        stopMusic();
+        btnElement.classList.add('playing');
+        document.getElementById('player-display').innerText = "♫ " + title;
+        currentAudio = new Audio(fileName);
+        currentAudio.loop = true;
+        currentAudio.play().catch(() => { document.getElementById('player-display').innerText = "[ Sube " + fileName + " a Nekoweb ]"; });
+    }
+    // === 1. TAMAGOTCHI DE L (PALIDO MODO FANTASMA) ===
+    let pet = JSON.parse(localStorage.getItem('gisel_l_pet_v4') || '{"lvl":1,"xp":0,"hunger":70,"love":60,"energy":80}');
+    let currentMood = 'normal';
+    const petImg = new Image();
+    petImg.src = 'L_pet.jpeg';
+    petImg.onload = () => renderPixelL();
+
+    function updatePetStats(msg) {
+        document.getElementById('pet-lvl').innerText = pet.lvl;
+        document.getElementById('pet-hunger').innerText = pet.hunger;
+        document.getElementById('pet-love').innerText = pet.love;
+        document.getElementById('pet-energy').innerText = pet.energy;
+        if (msg) document.getElementById('pet-speech').innerText = msg;
+        localStorage.setItem('gisel_l_pet_v4', JSON.stringify(pet));
+        renderPixelL();
+    }
+
+    function petAction(act) {
+        const frases = {
+            cake: '"Si me das otro, te dejo que respires cerca de mí."',
+            pet: '"Interesante gesto humano. Puedes seguir haciéndolo."',
+            kiss: '"Eso no estaba en mis deducciones... hazlo otra vez."',
+            sleep: '"No puedo dormir, Kira sigue suelto..."',
+            cuff: '"Esposados las 24 horas. Es estrictamente por la investigación... ♥"',
+            steal: '"Eso no está bien... Hay 90% de probabilidades de que te denuncie."'
+        };
+        currentMood = act;
+        if (act === 'cake') { pet.hunger = Math.min(100, pet.hunger + 20); pet.xp += 15; }
+        if (act === 'pet') { pet.love = Math.min(100, pet.love + 15); pet.xp += 15; }
+        if (act === 'kiss') { pet.love = Math.min(100, pet.love + 30); pet.xp += 25; }
+        if (act === 'sleep') { pet.energy = Math.min(100, pet.energy + 30); pet.xp += 15; }
+        if (act === 'cuff') { pet.love = Math.min(100, pet.love + 20); pet.energy = Math.max(0, pet.energy - 5); pet.xp += 20; }
+        if (act === 'steal') { pet.hunger = Math.max(0, pet.hunger - 20); pet.love = Math.max(0, pet.love - 10); }
+
+        if (pet.xp >= pet.lvl * 100) {
+            pet.xp = 0; pet.lvl++;
+            updatePetStats(`"Subí a Nivel ${pet.lvl}. No cambiaría a mi mano derecha por nadie."`);
+            return;
+        }
+        updatePetStats(frases[act]);
+    }
+
+    function renderPixelL() {
+        const c = document.getElementById('l-real');
+        if (!c || !petImg.complete) return;
+        const ctx = c.getContext('2d');
+        const W = 42, H = 56;
+        const tiny = document.createElement('canvas');
+        tiny.width = W; tiny.height = H;
+        const tctx = tiny.getContext('2d');
+        tctx.imageSmoothingEnabled = false;
+        tctx.drawImage(petImg, petImg.width * 0.05, petImg.height * 0.13, petImg.width * 0.90, petImg.height * 0.72, 0, 0, W, H);
+
+        const frame = tctx.getImageData(0, 0, W, H);
+        const d = frame.data;
+        const visited = new Uint8Array(W * H);
+        const queue = [];
+
+        const isBg = (idx) => {
+            const p = idx * 4;
+            const r = d[p], g = d[p+1], b = d[p+2];
+            return Math.abs(r - g) < 18 && Math.abs(g - b) < 18 && r > 65;
+        };
+
+        for (let x = 0; x < W; x++) queue.push(x, (H - 1) * W + x);
+        for (let y = 0; y < H; y++) queue.push(y * W, y * W + (W - 1));
+
+        while (queue.length > 0) {
+            const idx = queue.pop();
+            if (visited[idx]) continue;
+            visited[idx] = 1;
+            if (isBg(idx)) {
+                d[idx * 4 + 3] = 0;
+                const x = idx % W, y = Math.floor(idx / W);
+                if (x > 0) queue.push(idx - 1);
+                if (x < W - 1) queue.push(idx + 1);
+                if (y > 0) queue.push(idx - W);
+                if (y < H - 1) queue.push(idx + W);
+            }
+        }
+
+        // Modo fantasma: aclara y enfría su piel
+        for (let i = 0; i < d.length; i += 4) {
+            if (d[i+3] === 0) continue;
+            const r = d[i], g = d[i+1], b = d[i+2];
+            if (r > b + 8 && r > 120) {
+                d[i] = Math.min(255, Math.round(r * 1.18));
+                d[i+1] = Math.min(255, Math.round(g * 1.24));
+                d[i+2] = Math.min(255, Math.round(b * 1.32));
+            }
+        }
+        tctx.putImageData(frame, 0, 0);
+
+        const cheek = tctx.getImageData(16, 26, 1, 1).data;
+        const skinCol = `rgb(${cheek[0]},${cheek[1]},${cheek[2]})`;
+
+        ctx.clearRect(0, 0, 168, 224);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(tiny, 0, 0, 168, 224);
+
+        const px = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x * 4, y * 4, w * 4, h * 4); };
+        const closeEyes = (happy) => {
+            px(13, 23, 5, 4, skinCol);
+            px(23, 23, 5, 4, skinCol);
+            if (happy) {
+                px(14, 24, 3, 1, '#14171c'); px(13, 25, 1, 1, '#14171c'); px(17, 25, 1, 1, '#14171c');
+                px(24, 24, 3, 1, '#14171c'); px(23, 25, 1, 1, '#14171c'); px(27, 25, 1, 1, '#14171c');
+            } else {
+                px(13, 25, 4, 1, '#2b2d42');
+                px(24, 25, 4, 1, '#2b2d42');
+            }
+        };
+
+        if (currentMood === 'cake') {
+            closeEyes(true);
+            px(19, 28, 3, 2, '#ff758f');
+            px(31, 34, 8, 5, '#ffffff'); px(31, 36, 8, 2, '#ff4d6d'); px(34, 32, 2, 2, '#ff0055');
+        } else if (currentMood === 'pet') {
+            closeEyes(true);
+            px(12, 27, 3, 2, '#ff758f'); px(26, 27, 3, 2, '#ff758f');
+        } else if (currentMood === 'kiss') {
+            px(12, 27, 4, 2, '#ff4d6d'); px(25, 27, 4, 2, '#ff4d6d');
+            ctx.fillStyle = '#ff4d6d'; ctx.font = 'bold 20px monospace';
+            ctx.fillText('♥', 14, 44); ctx.fillText('♥', 132, 54);
+        } else if (currentMood === 'sleep') {
+            closeEyes(false);
+            ctx.fillStyle = '#00f5d4'; ctx.font = 'bold 16px monospace'; ctx.fillText('Zzz...', 108, 34);
+        } else if (currentMood === 'cuff') {
+            px(12, 27, 4, 2, '#ff4d6d'); px(25, 27, 4, 2, '#ff4d6d');
+            px(3, 38, 6, 3, '#adb5bd'); px(5, 38, 2, 2, '#00f5d4');
+            ctx.fillStyle = '#ff4d6d'; ctx.font = 'bold 18px monospace'; ctx.fillText('♥', 16, 48);
+        } else if (currentMood === 'steal') {
+            px(13, 22, 4, 1, '#14171c'); px(24, 22, 4, 1, '#14171c');
+            px(18, 28, 5, 1, '#7f5539');
+            px(34, 8, 2, 5, '#ff0055'); px(32, 10, 6, 2, '#ff0055');
+        }
+    }
+    updatePetStats();
+    // === 2. PAINT PIXEL-ART 24x24 (CON PINCELES Y GOMA) ===
+    const paletteColors = ['#00f5d4', '#48cae4', '#0096c7', '#023e8a', '#ffffff', '#ff0055', '#ffd166', '#9b5de5'];
+    let currentColor = '#00f5d4';
+    let brushSize = 1;
+    let isErasing = false;
+    let isDrawing = false;
+
+    const palEl = document.getElementById('paint-palette');
+    paletteColors.forEach((col, idx) => {
+        const sw = document.createElement('div');
+        sw.className = 'color-swatch' + (idx === 0 ? ' selected' : '');
+        sw.style.background = col;
+        sw.onclick = () => {
+            isErasing = false;
+            document.getElementById('eraser-btn').classList.remove('active');
+            document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('selected'));
+            sw.classList.add('selected');
+            currentColor = col;
+        };
+        palEl.appendChild(sw);
+    });
+
+    function setBrushSize(sz, btn) {
+        brushSize = sz;
+        ['size-1', 'size-2', 'size-3'].forEach(id => document.getElementById(id).classList.remove('active'));
+        btn.classList.add('active');
+    }
+    function toggleEraser(btn) {
+        isErasing = !isErasing;
+        btn.classList.toggle('active', isErasing);
+    }
+
+    const canvasGrid = document.getElementById('pixel-canvas');
+    const cells24 = [];
+    for (let i = 0; i < 576; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'px-cell';
+        cell.dataset.color = '#000814';
+        cell.onmousedown = () => { isDrawing = true; paintAt(i); };
+        cell.onmouseenter = () => { if (isDrawing) paintAt(i); };
+        canvasGrid.appendChild(cell);
+        cells24.push(cell);
+    }
+    function paintAt(idx) {
+        const colToUse = isErasing ? '#000814' : currentColor;
+        const r0 = Math.floor(idx / 24), c0 = idx % 24;
+        for (let dr = 0; dr < brushSize; dr++) {
+            for (let dc = 0; dc < brushSize; dc++) {
+                const nr = r0 + dr, nc = c0 + dc;
+                if (nr < 24 && nc < 24) {
+                    const target = cells24[nr * 24 + nc];
+                    target.style.background = colToUse;
+                    target.dataset.color = colToUse;
+                }
+            }
+        }
+    }
+    document.addEventListener('mouseup', () => isDrawing = false);
+    function clearPixelCanvas() {
+        cells24.forEach(c => { c.style.background = '#000814'; c.dataset.color = '#000814'; });
+    }
+    function downloadPixelArt() {
+        const c = document.createElement('canvas');
+        c.width = 288; c.height = 288;
+        const ctx = c.getContext('2d');
+        cells24.forEach((cell, i) => {
+            ctx.fillStyle = cell.dataset.color;
+            ctx.fillRect((i % 24) * 12, Math.floor(i / 24) * 12, 12, 12);
+        });
+        const a = document.createElement('a');
+        a.download = 'gisel_pxl_art.png';
+        a.href = c.toDataURL();
+        a.click();
+    }
+
+    // === 3. MINI ARCADE (SNAKE ARREGLADO + BUSCAMINAS) ===
+    function switchGame(g) {
+        document.getElementById('game-snake-box').style.display = g === 'snake' ? 'block' : 'none';
+        document.getElementById('game-mines-box').style.display = g === 'mines' ? 'block' : 'none';
+        document.getElementById('tab-snake').classList.toggle('active', g === 'snake');
+        document.getElementById('tab-mines').classList.toggle('active', g === 'mines');
+        if (g === 'mines') initMines();
+    }
+
+    let snakeInterval, snake, food, dx, dy, score;
+    let bestScore = parseInt(localStorage.getItem('gisel_snake_best') || '0');
+    document.getElementById('snake-best').innerText = bestScore;
+
+    function startSnake() {
+        clearInterval(snakeInterval);
+        snake = [{x: 6, y: 6}, {x: 5, y: 6}];
+        dx = 1; dy = 0; score = 0;
+        document.getElementById('snake-score').innerText = 0;
+        food = {x: 10, y: 10};
+        drawSnake();
+        snakeInterval = setInterval(drawSnake, 130);
+    }
+    function drawSnake() {
+        const ctx = document.getElementById('snake-board').getContext('2d');
+        const head = {x: snake[0].x + dx, y: snake[0].y + dy};
+        if (head.x < 0 || head.x >= 15 || head.y < 0 || head.y >= 15 || snake.some(s => s.x === head.x && s.y === head.y)) {
+            clearInterval(snakeInterval);
+            ctx.fillStyle = '#ff0055';
+            ctx.font = '14px "Press Start 2P", monospace';
+            ctx.fillText('GAME OVER', 55, 125);
+            return;
+        }
+        snake.unshift(head);
+        if (head.x === food.x && head.y === food.y) {
+            score += 10;
+            document.getElementById('snake-score').innerText = score;
+            if (score > bestScore) { bestScore = score; localStorage.setItem('gisel_snake_best', bestScore); document.getElementById('snake-best').innerText = bestScore; }
+            food = {x: Math.floor(Math.random() * 15), y: Math.floor(Math.random() * 15)};
+        } else { snake.pop(); }
+        ctx.fillStyle = '#000814'; ctx.fillRect(0, 0, 240, 240);
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(food.x * 16 + 2, food.y * 16 + 2, 12, 12);
+        snake.forEach((s, i) => { ctx.fillStyle = i === 0 ? '#00f5d4' : '#48cae4'; ctx.fillRect(s.x * 16 + 1, s.y * 16 + 1, 14, 14); });
+    }
+    document.addEventListener('keydown', e => {
+        if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key) && document.getElementById('game-snake-box').style.display !== 'none') e.preventDefault();
+        if ((e.key === 'ArrowUp' || e.key === 'w') && dy === 0) { dx = 0; dy = -1; }
+        if ((e.key === 'ArrowDown' || e.key === 's') && dy === 0) { dx = 0; dy = 1; }
+        if ((e.key === 'ArrowLeft' || e.key === 'a') && dx === 0) { dx = -1; dy = 0; }
+        if ((e.key === 'ArrowRight' || e.key === 'd') && dx === 0) { dx = 1; dy = 0; }
+    });
+
+    let minesBoard = [], minesOver = false;
+    function initMines() {
+        minesOver = false;
+        document.getElementById('mines-status').innerText = '¡Evita las 10 minas!';
+        const grid = document.getElementById('mines-grid');
+        grid.innerHTML = '';
+        minesBoard = Array(64).fill(0);
+        let placed = 0;
+        while (placed < 10) {
+            let r = Math.floor(Math.random() * 64);
+            if (minesBoard[r] !== 'M') { minesBoard[r] = 'M'; placed++; }
+        }
+        for (let i = 0; i < 64; i++) {
+            const btn = document.createElement('div');
+            btn.className = 'mine-cell';
+            btn.onclick = () => revealMine(i, btn);
+            grid.appendChild(btn);
+        }
+    }
+    function revealMine(idx, el) {
+        if (minesOver || el.classList.contains('revealed')) return;
+        el.classList.add('revealed');
+        if (minesBoard[idx] === 'M') {
+            el.innerText = '💥'; el.style.background = '#ff0055';
+            document.getElementById('mines-status').innerText = '¡BOOM! Kira ganó esta vez...';
+            minesOver = true; return;
+        }
+        let count = 0;
+        const r = Math.floor(idx / 8), c = idx % 8;
+        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+            let nr = r + dr, nc = c + dc;
+            if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && minesBoard[nr * 8 + nc] === 'M') count++;
+        }
+        el.innerText = count > 0 ? count : '';
+        if (document.querySelectorAll('.mine-cell.revealed').length === 54) {
+            document.getElementById('mines-status').innerText = '★ ¡VICTORIA DETECTIVE! ★';
+            minesOver = true;
+        }
+    }
+
+    localStorage.removeItem('gisel_visits');
+    fetch('https://nekoweb.org')
+        .then(res => res.json())
+        .then(data => { if (data && typeof data.views === 'number') document.getElementById('visitor-counter').innerText = String(data.views).padStart(6, '0'); })
+        .catch(() => { document.getElementById('visitor-counter').innerText = '000001'; });
+</script>
+</body>
+</html>
+

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>L Pixelado Nítido - Prueba</title>
+<link href="https://googleapis.com" rel="stylesheet">
+<style>
+  body { background:#000814; color:#fff; font-family:'VT323',monospace; display:flex; justify-content:center; padding:25px; }
+  .box { background:#002855; border:3px outset #48cae4; padding:14px; width:460px; text-align:center; box-shadow:6px 6px 0 #000; }
+  .stage { background:radial-gradient(circle at 50% 45%, #001d3d 0%, #000814 85%); border:2px inset #48cae4; padding:12px; }
+  canvas { display:block; margin:0 auto; image-rendering: pixelated; filter: drop-shadow(0 0 3px #48cae4); animation: bounce 1.2s infinite alternate ease-in-out; }
+  @keyframes bounce { 0%{transform:translateY(0)} 100%{transform:translateY(-4px)} }
+  .speech { background:#001233; border:1px solid #00f5d4; color:#ade8f4; padding:8px; margin:8px 0 10px; font-size:19px; min-height:48px; display:flex; align-items:center; justify-content:center; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  button { background:linear-gradient(180deg,#0096c7,#023e8a); color:#fff; border:2px outset #90e0ef; font-family:'VT323',monospace; font-size:17px; padding:6px; cursor:pointer; }
+  button:hover { background:#00f5d4; color:#001845; font-weight:bold; }
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="stage">
+    <canvas id="l-real" width="168" height="224"></canvas>
+    <div class="speech" id="speech">"Hay un 98% de probabilidad de que necesite un trozo de pastel ahora mismo..."</div>
+    <div class="grid">
+      <button onclick="setMood('cake','&quot;Si me das otro, te dejo que respires cerca de mí.&quot;')">(っ˘ڡ˘ς) DAR PASTEL</button>
+      <button onclick="setMood('pet','&quot;Interesante gesto humano. Puedes seguir haciéndolo.&quot;')">( ´･･)ﾉ(._.') ACARICIAR</button>
+      <button onclick="setMood('kiss','&quot;Eso no estaba en mis deducciones... hazlo otra vez.&quot;')">(づ￣ ³￣)づ BESO EN LA MEJILLA</button>
+      <button onclick="setMood('sleep','&quot;No puedo dormir, Kira sigue suelto...&quot;')">(－_－) zzZ OBLIGAR A DORMIR</button>
+      <button onclick="setMood('cuff','&quot;Esposados las 24 horas. Es estrictamente por la investigación... ♥&quot;')">[o==o] ESPOSARNOS JUNTOS</button>
+      <button onclick="setMood('steal','&quot;Eso no está bien... Hay 90% de probabilidades de que te denuncie.&quot;')">(¬_¬") QUITARLE DULCES</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const img = new Image();
+img.src = 'L_pet.jpeg';
+let currentMood = 'normal';
+
+img.onload = () => renderPixelL();
+
+function setMood(mood, text) {
+  currentMood = mood;
+  document.getElementById('speech').innerText = text;
+  renderPixelL();
+}
+
+function renderPixelL() {
+  const c = document.getElementById('l-real');
+  const ctx = c.getContext('2d');
+  if (!img.complete) return;
+
+  const W = 42, H = 56;
+  const tiny = document.createElement('canvas');
+  tiny.width = W; tiny.height = H;
+  const tctx = tiny.getContext('2d');
+  tctx.imageSmoothingEnabled = false;
+  tctx.drawImage(img, img.width * 0.05, img.height * 0.13, img.width * 0.90, img.height * 0.72, 0, 0, W, H);
+
+  const frame = tctx.getImageData(0, 0, W, H);
+  const d = frame.data;
+  const visited = new Uint8Array(W * H);
+  const queue = [];
+
+  const isBg = (idx) => {
+    const p = idx * 4;
+    const r = d[p], g = d[p+1], b = d[p+2];
+    return Math.abs(r - g) < 18 && Math.abs(g - b) < 18 && r > 65;
+  };
+
+  for (let x = 0; x < W; x++) { queue.push(x, (H - 1) * W + x); }
+  for (let y = 0; y < H; y++) { queue.push(y * W, y * W + (W - 1)); }
+
+  while (queue.length > 0) {
+    const idx = queue.pop();
+    if (visited[idx]) continue;
+    visited[idx] = 1;
+    if (isBg(idx)) {
+      d[idx * 4 + 3] = 0;
+      const x = idx % W, y = Math.floor(idx / W);
+      if (x > 0) queue.push(idx - 1);
+      if (x < W - 1) queue.push(idx + 1);
+      if (y > 0) queue.push(idx - W);
+      if (y < H - 1) queue.push(idx + W);
+    }
+  }
+  tctx.putImageData(frame, 0, 0);
+
+  // Toma el tono exacto de piel de su mejilla para tapar ojos cuando los cierra
+  const cheek = tctx.getImageData(16, 26, 1, 1).data;
+  const skinCol = `rgb(${cheek[0]},${cheek[1]},${cheek[2]})`;
+
+  ctx.clearRect(0, 0, 168, 224);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(tiny, 0, 0, 168, 224);
+
+  const px = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x * 4, y * 4, w * 4, h * 4); };
+
+  // Helper para cerrar ojos (tapa los cuadrados negros y dibuja línea)
+  const closeEyes = (happy) => {
+    px(13, 23, 5, 4, skinCol); // tapa ojo izq
+    px(23, 23, 5, 4, skinCol); // tapa ojo der
+    if (happy) {
+      px(14, 24, 3, 1, '#14171c'); px(13, 25, 1, 1, '#14171c'); px(17, 25, 1, 1, '#14171c');
+      px(24, 24, 3, 1, '#14171c'); px(23, 25, 1, 1, '#14171c'); px(27, 25, 1, 1, '#14171c');
+    } else {
+      px(13, 25, 4, 1, '#2b2d42');
+      px(24, 25, 4, 1, '#2b2d42');
+    }
+  };
+
+  if (currentMood === 'cake') {
+    closeEyes(true); // ojos cerrados de emoción ^ ^
+    px(19, 28, 3, 2, '#ff758f'); // boquita feliz
+    px(31, 34, 8, 5, '#ffffff'); px(31, 36, 8, 2, '#ff4d6d'); px(34, 32, 2, 2, '#ff0055'); // pastelito
+  } else if (currentMood === 'pet') {
+    closeEyes(true);
+    px(12, 27, 3, 2, '#ff758f'); px(26, 27, 3, 2, '#ff758f'); // sonrojo suave
+  } else if (currentMood === 'kiss') {
+    px(12, 27, 4, 2, '#ff4d6d'); px(25, 27, 4, 2, '#ff4d6d'); // sonrojo fuerte
+    ctx.fillStyle = '#ff4d6d'; ctx.font = 'bold 20px monospace';
+    ctx.fillText('♥', 14, 44); ctx.fillText('♥', 132, 54);
+  } else if (currentMood === 'sleep') {
+    closeEyes(false); // ojos cerrados dormido - -
+    ctx.fillStyle = '#00f5d4'; ctx.font = 'bold 16px monospace'; ctx.fillText('Zzz...', 108, 34);
+  } else if (currentMood === 'cuff') {
+    px(12, 27, 4, 2, '#ff4d6d'); px(25, 27, 4, 2, '#ff4d6d'); // sonrojo
+    px(3, 38, 6, 3, '#adb5bd'); px(5, 38, 2, 2, '#00f5d4'); // esposas
+    ctx.fillStyle = '#ff4d6d'; ctx.font = 'bold 18px monospace'; ctx.fillText('♥', 16, 48);
+  } else if (currentMood === 'steal') {
+    px(13, 22, 4, 1, '#14171c'); px(24, 22, 4, 1, '#14171c'); // ceño enfadado
+    px(18, 28, 5, 1, '#7f5539'); // puchero
+    px(34, 8, 2, 5, '#ff0055'); px(32, 10, 6, 2, '#ff0055'); // vena anime
+  }
+}
+</script>
+</body>
+</html>
